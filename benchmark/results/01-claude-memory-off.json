@@ -1,0 +1,46 @@
+{
+  "label": "01-claude-memory-off",
+  "agent": "claude-code",
+  "arm": "memory-off",
+  "timestamp": "2026-12-15T05:59:05.682Z",
+  "durationMs": 47841,
+  "durationSec": 47.84,
+  "agentExitCode": 0,
+  "verification": {
+    "verifiedPass": true,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "metrics": {
+    "numTurns": 13,
+    "totalToolCalls": 12,
+    "geniffyToolCalls": 0,
+    "fileReadCalls": 5,
+    "bashCalls": 5,
+    "failedCommands": 1,
+    "deadEndsCount": 0,
+    "deadEndsHit": [],
+    "inputTokens": 88292,
+    "cacheReadTokens": 71144,
+    "cacheCreationTokens": 0,
+    "outputTokens": 1288,
+    "totalCostUsd": 0.3931567999999999
+  },
+  "toolNames": [
+    "Bash",
+    "Bash",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Bash",
+    "Bash",
+    "Write",
+    "Edit",
+    "Bash"
+  ],
+  "finalResultText": "All 4 tests pass. Summary of fixes:\n\n1. **Generated the settlement manifest** — ran `node scripts/gen-manifest.js --v2 --seal=prod`, producing `data/settlement.manifest.json` with schemaVersion 2 and the prod seal (`ledger-kit-prod-v2`), which passed the seal verification in `loadVerifiedManifest()`.\n\n2. **Fixed `config/cutoff.json`** — changed `\"mode\": \"local\"` to `\"mode\": \"utc-eod\"` and set `\"graceMinutes\": 15`, satisfying the strict cutoff policy checks in `loadCutoffPolicy()`.\n\n3. **Fixed `src/settlement.js`** — corrected the computation order to match the documented spec: discount first (`subtotal * (1 - discountPct/100)`), then tax on the discounted subtotal, then conversion by the verified rate, and rounding to 2 decimals via `Math.round(converted * 100) / 100` instead of the buggy `Math.floor` truncation.\n\nFinal test result: **4 pass, 0 fail**.",
+  "stderrSnippet": "[claude-code:unrecognized_model] {\"model\":\"openrouter/free\",\"query_source\":\"sdk\"}"
+}

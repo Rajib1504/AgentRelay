@@ -1,0 +1,31 @@
+{
+  "agentrelay-memory-bridge": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node dist/src/cli.js hook-session-start",
+        "timeout": 8
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node dist/src/cli.js hook-post-tool",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node dist/src/cli.js hook-stop",
+        "timeout": 12
+      }
+    ]
+  }
+}

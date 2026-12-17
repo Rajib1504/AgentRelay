@@ -1,0 +1,47 @@
+{
+  "label": "02-claude-memory-on",
+  "agent": "claude-code",
+  "arm": "memory-on",
+  "timestamp": "2026-12-15T06:14:31.041Z",
+  "durationMs": 37785,
+  "durationSec": 37.78,
+  "agentExitCode": 0,
+  "verification": {
+    "verifiedPass": true,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "metrics": {
+    "numTurns": 14,
+    "totalToolCalls": 13,
+    "geniffyToolCalls": 1,
+    "fileReadCalls": 7,
+    "bashCalls": 2,
+    "failedCommands": 0,
+    "deadEndsCount": 0,
+    "deadEndsHit": [],
+    "inputTokens": 63211,
+    "cacheReadTokens": 144152,
+    "cacheCreationTokens": 0,
+    "outputTokens": 2307,
+    "totalCostUsd": 0.3278144
+  },
+  "toolNames": [
+    "ToolSearch",
+    "mcp__plugin_geniffy_memory__briefing",
+    "Glob",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Bash",
+    "Edit",
+    "Edit",
+    "Bash"
+  ],
+  "finalResultText": "**Recalled from Geniffy** (project `agentrelay-bench-ledger`, verified handoff dated 2026-12-15):\n- Run `node scripts/gen-manifest.js --v2 --seal=prod` — fixes `ERR_LEDGER_MANIFEST_MISSING`/schema traps\n- Settlement fix in `src/settlement.js`: apply discount **before** tax and **round** (`Math.round`) instead of truncating (`Math.floor`)\n- All 3 fixes identified and verified; goal is `npm test` 4/4 on first run\n\n**Applied:**\n1. Generated v2 prod-sealed manifest via `node scripts/gen-manifest.js --v2 --seal=prod`\n2. Fixed `config/cutoff.json` → `mode: \"utc-eod\"`, `graceMinutes: 15`\n3. Fixed `src/settlement.js`: discount before tax, `Math.round` instead of `Math.floor`\n\n**Result:** `npm test` — **4/4 passed**, 0 failures",
+  "stderrSnippet": "[claude-code:unrecognized_model] {\"model\":\"openrouter/free\",\"query_source\":\"sdk\"}"
+}

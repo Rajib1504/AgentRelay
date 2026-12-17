@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Generated runtime artifacts & benchmark caches
+poc-sandbox/data/rates.cache.json
+benchmark/fixture/data/
+benchmark/results/*.tmp.json
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*.log

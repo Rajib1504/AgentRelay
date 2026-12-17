@@ -1,0 +1,24 @@
+{
+  "name": "agentrelay",
+  "version": "0.1.0",
+  "description": "Shared persistent memory bridge and protocol across AI coding agents (Antigravity, Claude Code, Codex), built on Geniffy.",
+  "type": "module",
+  "bin": {
+    "agentrelay": "./dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test dist/test/*.test.js",
+    "status": "node dist/src/cli.js status"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "geniffy": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
