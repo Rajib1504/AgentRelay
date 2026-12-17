@@ -1,0 +1,25 @@
+{
+  "productName": "AgentRelay Control Plane",
+  "businessCategory": "Developer Tools & AI Infrastructure",
+  "industry": "Developer Infrastructure & Coding Agent Memory Control Plane",
+  "targetAudience": "Software engineers switching across AI coding agents (Antigravity, Claude Code, Codex)",
+  "websitePurpose": "Local developer control plane to inspect, search, add, correct, and forget shared Geniffy project memory across coding agents, test live error-to-skill recall, and view verified benchmark results",
+  "primaryPersonas": [],
+  "businessObjectives": [],
+  "requiredPages": [
+    "overview",
+    "memories",
+    "sessions",
+    "recall",
+    "benchmark",
+    "setup"
+  ],
+  "functionalRequirements": [],
+  "brandPersonality": [
+    "precise",
+    "technical",
+    "trustworthy",
+    "calm"
+  ],
+  "projectRoot": "d:\\hackathon"
+}

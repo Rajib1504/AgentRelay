@@ -24,23 +24,24 @@
 - [x] Update `spec.md`, `plan.md`, and `tasks.md`.
 - [ ] **Manual User Action:** Re-enable `.agents/hooks.json` (`"enabled": true`) and toggle **Review → Approve everything first** at `https://geniffy.com/app/skills/review` (`team_agentrelay`).
 
-### Step 2 — Next.js Control Plane Setup (Pending Approval)
-- [ ] Scaffold `control-plane/` with Next.js App Router, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Query, Lucide React, Recharts.
-- [ ] Add `"ui"` script in root `package.json` to launch Control Plane on `http://localhost:3847` (`127.0.0.1`).
-- [ ] Run FORMA design workflow (`project_analyze`, `research_references`, `generate_design_dna`) before implementing UI pages.
+### Step 2 — Next.js Control Plane Setup (Completed)
+- [x] Scaffold `control-plane/` with Next.js App Router, TypeScript, Tailwind CSS v4, shadcn/ui primitives, TanStack Query, Lucide React, Recharts.
+- [x] Add `"ui"`, `"ui:build"`, and `"ui:start"` scripts in root `package.json` binding strictly to `127.0.0.1:3847` (`http://localhost:3847`).
+- [x] Run FORMA design workflow (`project_analyze`, `generate_design_dna`) before implementing UI pages.
 
-### Step 3 — Backend API Development (Next.js Route Handlers)
-- [ ] Extend `src/geniffy-client.ts` with verified SDK v0.1.1 methods (`listMemories`, `searchMemories`, `getMemory`, `addMemory`, `correctMemory`, `deleteMemory`, `getSource`, `waitSource`).
-- [ ] Implement localhost/origin mutation guard middleware helper.
-- [ ] Implement Route Handlers under `control-plane/src/app/api/` (`status`, `memories`, `memories/[id]`, `sources/[id]`, `sessions`, `handoffs`, `skills`, `recall`, `benchmark`).
+### Step 3 — Backend API Development (Completed)
+- [x] Extend `src/geniffy-client.ts` with verified SDK v0.1.1 methods (`listMemories`, `searchMemories`, `getMemory`, `addMemory`, `correctMemory`, `deleteMemory`, `getSource`, `waitSource`, `listSkills`).
+- [x] Implement localhost/origin mutation guard (`control-plane/src/lib/server.ts`, verified `403` on cross-origin POST).
+- [x] Implement & live-verify all 9 Route Handlers under `control-plane/src/app/api/` (`status`, `memories`, `memories/[id]`, `sources/[id]`, `sessions`, `handoffs`, `skills`, `recall`, `benchmark`).
 
-### Step 4 — Frontend Design & Integration
-- [ ] **Overview** page (status, space, agent integration, recent activity, latest handoff, verified benchmark summary).
-- [ ] **Memory Explorer** page (list, search, inspect source/history, add with async learning status, correct, forget with confirmation dialog).
-- [ ] **Sessions** page (cross-agent timeline, decisions, failed attempts, verified fixes, Done/Next/Broken handoffs).
-- [ ] **Recall Lab** page (live error/problem input → matched skills, dead ends, proof).
-- [ ] **Benchmark** page (Recharts comparison + raw JSON evidence viewer).
-- [ ] **Setup Guide** page (install, `.env`, agent connection, troubleshooting).
+### Step 4 — Frontend Design & Integration (Completed)
+- [x] **Overview** page (status, space, agent integration, recent activity, latest briefing, verified benchmark snapshot).
+- [x] **Memory Explorer** page (list, semantic search, inspect source/history, add with live learning status, correct, forget with confirmation modal).
+- [x] **Sessions & Handoffs** page (cross-agent timeline, learned skills & rules, Done/Next/Broken handoff writer, Geniffy Review link).
+- [x] **Recall Lab** page (live error/problem recall with one-click presets → matched skills, failed attempts, supporting memories).
+- [x] **Benchmark** page (Recharts visualizations + full table + raw JSON evidence viewer).
+- [x] **Setup Guide** page (copyable setup commands, `.env`, agent connection, HITL Review & troubleshooting).
+- [x] Production build (`npm run ui:build`) passed with 0 errors and root Bridge tests (`npm test`) passed 13/13.
 
 ### Step 5 — Product Usability & Controlled Benchmark Rerun
 - [ ] Upgrade `benchmark/run-bench.mjs` to use identical prompts, save raw `.raw.jsonl` transcripts, and run N >= 3 controlled trials per arm.

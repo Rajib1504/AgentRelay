@@ -1,5 +1,7 @@
 import { Geniffy, GeniffyError } from "geniffy";
+import type { Kind, Memory, MemoryDetail, MemoryPage, Source } from "geniffy";
 import type { GeniffySessionMessage } from "./transcript.js";
+import { scrubSecrets } from "./scrub.js";
 
 export interface BriefingResponse {
   project?: string | null;
@@ -141,6 +143,54 @@ export class AgentRelayClient {
       query: {
         project: params.project,
         limit: params.limit ?? 10,
+      },
+    });
+  }
+
+  async listMemories(opts: { kind?: Kind; limit?: number; cursor?: number } = {}): Promise<MemoryPage> {
+    return this.sdk.memories.list(opts);
+  }
+
+  async searchMemories(q: string, opts: { limit?: number; kind?: Kind } = {}): Promise<Memory[]> {
+    return this.sdk.search(scrubSecrets(q), opts);
+  }
+
+  async getMemory(id: number): Promise<MemoryDetail> {
+    return this.sdk.memories.get(id);
+  }
+
+  async addMemory(input: { text: string; title?: string }): Promise<Source> {
+    return this.sdk.memories.add({
+      text: scrubSecrets(input.text),
+      title: input.title ? scrubSecrets(input.title) : undefined,
+    });
+  }
+
+  async correctMemory(id: number, text: string) {
+    return this.sdk.memories.correct(id, scrubSecrets(text));
+  }
+
+  async deleteMemory(id: number): Promise<void> {
+    return this.sdk.memories.delete(id);
+  }
+
+  async getSource(id: string): Promise<Source> {
+    return this.sdk.sources.get(id);
+  }
+
+  async waitSource(id: string, opts?: { timeoutMs?: number; intervalMs?: number }): Promise<Source> {
+    return this.sdk.sources.wait(id, opts);
+  }
+
+  async listSkills(params: { project?: string; limit?: number } = {}): Promise<{
+    skills?: Array<Record<string, unknown>>;
+    attempts?: Array<Record<string, unknown>>;
+    rules?: Array<Record<string, unknown>>;
+  }> {
+    return this.sdk.request("GET", "/v1/skills", {
+      query: {
+        project: params.project,
+        limit: params.limit ?? 50,
       },
     });
   }

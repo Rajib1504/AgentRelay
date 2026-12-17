@@ -5,6 +5,9 @@
 
 # Dependencies & build output
 node_modules/
+control-plane/node_modules/
+control-plane/.next/
+control-plane/out/
 dist/
 build/
 coverage/

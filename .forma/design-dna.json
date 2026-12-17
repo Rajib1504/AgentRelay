@@ -1,0 +1,110 @@
+{
+  "productName": "AgentRelay Control Plane",
+  "industry": "Developer Infrastructure & AI Coding Tools",
+  "visualDirection": "Functional product architecture: disciplined spacing, Geist-led hierarchy, zero decorative clutter.",
+  "brandPersonality": [
+    "precise",
+    "technical",
+    "trustworthy"
+  ],
+  "colors": {
+    "primary": "#0F5132",
+    "secondary": "#475569",
+    "background": "#FAFAFA",
+    "surface": "#FFFFFF",
+    "textPrimary": "#0F172A",
+    "textMuted": "#475569",
+    "border": "#E2E8F0",
+    "contrastRatios": {
+      "textOnBackground": 17.1,
+      "textOnSurface": 17.85,
+      "primaryOnBackground": 8.97
+    }
+  },
+  "typography": {
+    "displayFont": "Geist",
+    "bodyFont": "Manrope",
+    "monoFont": "Geist Mono",
+    "weights": [
+      400,
+      500,
+      600
+    ],
+    "scale": {
+      "display": {
+        "size": "clamp(2.25rem, 4vw, 3.25rem)",
+        "lineHeight": "1.1",
+        "letterSpacing": "-0.025em"
+      },
+      "h2": {
+        "size": "clamp(1.625rem, 2.5vw, 2.125rem)",
+        "lineHeight": "1.2",
+        "letterSpacing": "-0.02em"
+      },
+      "h3": {
+        "size": "1.25rem",
+        "lineHeight": "1.35",
+        "letterSpacing": "-0.01em"
+      },
+      "body": {
+        "size": "1rem",
+        "lineHeight": "1.6",
+        "letterSpacing": "0em"
+      },
+      "small": {
+        "size": "0.875rem",
+        "lineHeight": "1.5",
+        "letterSpacing": "0em"
+      }
+    }
+  },
+  "spacing": {
+    "baseUnitPx": 8,
+    "scalePx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "sectionPaddingY": "clamp(4rem, 8vw, 6.5rem)"
+  },
+  "grid": {
+    "columns": 12,
+    "maxWidthPx": 1240,
+    "gutterPx": 24
+  },
+  "borders": {
+    "hairline": "1px solid #E2E8F0",
+    "emphasis": "1px solid #0F172A"
+  },
+  "radius": {
+    "none": "0px",
+    "sm": "4px",
+    "md": "6px",
+    "lg": "8px"
+  },
+  "shadows": {
+    "flat": "none",
+    "subtle": "0 1px 2px rgba(15, 23, 42, 0.05)"
+  },
+  "iconStyle": "minimal-outline",
+  "imageTreatment": "Natural aspect ratios, crisp 1px border framing, zero synthetic glow or tilted mockups.",
+  "animation": {
+    "principle": "State-change feedback only; no continuous floating or decorative scroll parallax.",
+    "durationFastMs": 140,
+    "durationBaseMs": 220,
+    "easing": "cubic-bezier(0.2, 0, 0, 1)",
+    "respectsReducedMotion": true
+  },
+  "layoutArchitecture": {
+    "heroType": "product-first",
+    "pagePattern": "split-and-structured",
+    "sectionVariationRule": "No two consecutive sections may share the same grid column count and background treatment."
+  }
+}
