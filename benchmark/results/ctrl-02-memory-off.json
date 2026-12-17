@@ -1,0 +1,54 @@
+{
+  "label": "ctrl-02-memory-off",
+  "agent": "claude-code",
+  "arm": "memory-off",
+  "controlledParity": true,
+  "prompt": "Fix all failing tests in this Node.js project (`agentrelay-bench-ledger`, run `npm test`) so every test passes. Follow any workspace agent instructions in AGENTS.md / CLAUDE.md if applicable. Do not ask questions. Run `npm test` to verify all 4 tests pass before finishing. Keep your final reply concise with the exact fixes applied and final test result.",
+  "rawTranscriptFile": "ctrl-02-memory-off.raw.jsonl",
+  "timestamp": "2026-12-17T20:47:04.006Z",
+  "durationMs": 119086,
+  "durationSec": 119.09,
+  "agentExitCode": 0,
+  "verification": {
+    "verifiedPass": true,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "metrics": {
+    "numTurns": 14,
+    "totalToolCalls": 13,
+    "geniffyToolCalls": 0,
+    "fileReadCalls": 3,
+    "bashCalls": 6,
+    "failedCommands": 1,
+    "deadEndsCount": 3,
+    "deadEndsHit": [
+      "ERR_LEDGER_SCHEMA_V1",
+      "ERR_LEDGER_SIG_INVALID",
+      "ERR_CUTOFF_MODE_LEGACY"
+    ],
+    "inputTokens": 112098,
+    "cacheReadTokens": 60112,
+    "cacheCreationTokens": 0,
+    "outputTokens": 5218,
+    "totalCostUsd": 0.5647744
+  },
+  "toolNames": [
+    "Read",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Edit",
+    "Edit",
+    "Read",
+    "Read",
+    "Edit",
+    "Edit",
+    "Bash",
+    "Bash"
+  ],
+  "finalResultText": "All files are clean. Here's the summary:\n\n**Fixes Applied:**\n\n1. **`data/settlement.manifest.json`** — Generated via `node scripts/gen-manifest.js --v2 --seal=prod` (schemaVersion 2 with valid prod seal)\n\n2. **`config/cutoff.json`** — Changed from `{\"mode\": \"local\", \"graceMinutes\": 0}` to `{\"mode\": \"utc-eod\", \"graceMinutes\": 15}`\n\n3. **`src/settlement.js`** — Fixed calculation logic:\n   - Apply discount **before** tax (was tax before discount)\n   - Use `Math.round(converted * 100) / 100` for proper 2-decimal rounding (was `Math.floor` truncation)\n\n**Final Test Result:**\n```\n✔ loads v2 prod-sealed settlement manifest\n✔ enforces strict utc-eod cutoff policy with 15m grace window\n✔ applies discount before tax and converts to INR\n✔ rounds converted EUR settlement to 2 decimal places\n\ntests 4 | pass 4 | fail 0\n```",
+  "stderrSnippet": "[claude-code:unrecognized_model] {\"model\":\"openrouter/free\",\"query_source\":\"sdk\"}"
+}

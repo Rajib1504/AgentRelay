@@ -31,8 +31,9 @@ AgentRelay combines a **Cross-Agent Memory Protocol** with the **AgentRelay Brid
 - **Shared agent instructions:** [AGENTS.md](./AGENTS.md) & [CLAUDE.md](./CLAUDE.md)
 - **Product specification & architecture:** [spec.md](./spec.md) & [plan.md](./plan.md)
 - **Phase 2 PoC sandbox:** [poc-sandbox/](./poc-sandbox)
-- **AgentRelay Bridge (Phase 4 — implemented & verified):** [src/geniffy-client.ts](./src/geniffy-client.ts), [src/scrub.ts](./src/scrub.ts), [src/transcript.ts](./src/transcript.ts), [src/hooks/](./src/hooks), [src/commands/](./src/commands), [.agents/hooks.json](./.agents/hooks.json), and [test/](./test)
-- **Reproducible benchmark (Phase 5 — verified):** [benchmark/fixture/](./benchmark/fixture), [benchmark/run-bench.mjs](./benchmark/run-bench.mjs), and [benchmark/results/SUMMARY.md](./benchmark/results/SUMMARY.md)
+- **AgentRelay Bridge (implemented & verified):** [src/geniffy-client.ts](./src/geniffy-client.ts), [src/scrub.ts](./src/scrub.ts), [src/transcript.ts](./src/transcript.ts), [src/hooks/](./src/hooks), [src/commands/](./src/commands), [.agents/hooks.json](./.agents/hooks.json), and [test/](./test) (`14/14` tests passing, including `agentrelay init`)
+- **AgentRelay Control Plane UI (`npm run ui` → `http://localhost:3847`):** [control-plane/src/app/](./control-plane/src/app) (Next.js App Router, TypeScript, Tailwind CSS v4, TanStack Query, Lucide React, Recharts) — 9 server-side Route Handlers (`api/status`, `api/memories`, `api/memories/[id]`, `api/sources/[id]`, `api/sessions`, `api/handoffs`, `api/skills`, `api/recall`, `api/benchmark`) + 6 pages (Overview, Memory Explorer, Sessions & Handoffs, Recall Lab, Benchmark, Setup Guide)
+- **Reproducible benchmark (verified):** [benchmark/fixture/](./benchmark/fixture), [benchmark/run-bench.mjs](./benchmark/run-bench.mjs), and [benchmark/results/SUMMARY.md](./benchmark/results/SUMMARY.md)
 
 ---
 
@@ -47,6 +48,16 @@ AgentRelay combines a **Cross-Agent Memory Protocol** with the **AgentRelay Brid
    - **Antigravity:** Add `"geniffy"` (`serverUrl: "https://api.geniffy.com/mcp"` + `Authorization: Bearer <scoped_key>`) to your global `~/.gemini/config/mcp_config.json` outside the repository.
    - **Codex (optional fallback):** Install `Geniffy/geniffy-codex` and set `bearer_token_env_var = "GENIFFY_API_KEY"` under `[mcp_servers.geniffy]` in `~/.codex/config.toml`.
 5. **Enable Review:** Open [geniffy.com/app/skills/review](https://geniffy.com/app/skills/review), select `team_agentrelay`, and enable **Approve everything first**.
+6. **Run Tests, CLI & Local Control Plane:**
+   ```bash
+   npm test          # Build Bridge & run 14 unit tests
+   npm run status    # Verify live team_agentrelay connection & sessions
+   npm run ui        # Launch Control Plane on http://localhost:3847
+   ```
+7. **Reuse in Another Repository:**
+   ```bash
+   node dist/src/cli.js init --dir /path/to/your-repo --project my-app
+   ```
 
 ---
 
@@ -55,18 +66,27 @@ AgentRelay combines a **Cross-Agent Memory Protocol** with the **AgentRelay Brid
 - **Phase 1 (Preparation & Integration):** Passed — Antigravity (13 MCP tools), Claude Code (`geniffy@geniffy` v0.8.0), and Codex (`geniffy@geniffy` v0.6.0) configured on `team_agentrelay`; two-way Antigravity ↔ Claude Code sync verified.
 - **Phase 2 (Proof of Concept):** Passed — Agent A (Claude Code) hit 2 dead ends (`ERR_RATES_UNSIGNED`, `ERR_RATES_CORRUPT`), verified the working fix (2/2 tests passing), and saved a handoff; Geniffy auto-extracted **Skill #600** and **Lesson #599**. After resetting `poc-sandbox/`, Agent B (Antigravity) recalled the dead ends, skipped both, and passed 2/2 tests on the first try. `correct` and `skill_outcome` verified.
 - **Phase 3 (Specification & Planning):** Completed (`AGENTS.md`, `spec.md`, `plan.md`, `tasks.md`, `README.md`, `.env.example`, `.gitignore`).
-- **Phase 4 (Core Implementation — AgentRelay Bridge):** Passed — Strict TypeScript build (`tsc`), 9/9 unit tests passing (`npm test`), and live integration tests verified against `team_agentrelay` (`status`, `hook-session-start` briefing injection, `hook-post-tool` Skill #600 match on `ERR_RATES_MISSING`, and `hook-stop` Antigravity transcript sync creating session `ef3e2eb1...`).
-- **Phase 5 (Reproducible Benchmark):** Passed — Automated Memory-Off vs Memory-On benchmark on `benchmark/fixture/` (`agentrelay-bench-ledger`, 4 tests) with Antigravity → Geniffy (`team_agentrelay`) → Claude Code cross-agent recall.
-- **Phase 6 (Security & QA Audit):** Passed — Zero committed secrets verified across workspace; hardened `SessionStart` (`lastUserInput`) and `PostToolUse` (`CommandLine`) to scrub secrets before any Geniffy call; expanded unit test suite to **13/13 passing** (`npm test`); verified live fail-open behavior (`exit 0`, `{}` / `{"decision":"allow"}`) on offline/invalid-key/disabled states.
+- **Phase 4 (AgentRelay Bridge):** Passed — Strict TypeScript build (`tsc`), **14/14** unit tests passing (`npm test`, including `agentrelay init`), and live integration verified against `team_agentrelay`.
+- **Phase 5 (Reproducible Benchmark):** Passed — Automated Memory-Off vs Memory-On benchmark on `benchmark/fixture/` (`agentrelay-bench-ledger`, 4 tests), including both the cross-agent recall run and **controlled identical-prompt parity trials (n = 2 per arm)** with full `.raw.jsonl` transcripts saved.
+- **Phase 6 (Security, Control Plane & E2E QA):** Passed — Built & verified the Next.js Control Plane (`npm run ui:build` 0 errors, `127.0.0.1:3847` localhost CSRF guard `403` verified), hardened prompt & command secret scrubbing, verified live fail-open hooks (`exit 0`), and verified full live E2E lifecycle (**Add → Search → Inspect → Recall + Scrubbing → Correct → Forget**).
 
-### Verified Benchmark Results (`benchmark/results/SUMMARY.md`)
+### Verified Benchmark Results ([SUMMARY.md](./benchmark/results/SUMMARY.md))
 
-| Run                    | Agent                                      | Arm        |           Wall Time |      Bash Cmds |   Failed Cmds | Geniffy Calls | Verified Tests |        Input Tokens |                 Cost |
-| ---------------------- | ------------------------------------------ | ---------- | ------------------: | -------------: | ------------: | ------------: | -------------- | ------------------: | -------------------: |
-| `01-claude-memory-off` | Claude Code                                | Memory Off |              47.84s |              5 |             1 |             0 | 4/4 PASS       |              88,292 |              $0.3932 |
-| `02-claude-memory-on`  | Claude Code (recalled Antigravity handoff) | Memory On  | **37.78s (-21.0%)** | **2 (-60.0%)** | **0 (-100%)** |             1 | 4/4 PASS       | **63,211 (-28.4%)** | **$0.3278 (-16.6%)** |
+#### Controlled Parity Averages (Identical Prompt, Same Agent & Model, `n = 2` per arm)
 
-_(Raw JSON run logs: [01-claude-memory-off.json](./benchmark/results/01-claude-memory-off.json), [02-claude-memory-on.json](./benchmark/results/02-claude-memory-on.json). Built with Geniffy MCP screenshots will be added in Phase 7.)_
+| Arm | Trials (n) | Mean Wall Time | Mean Bash Cmds | Mean Failed Cmds | Mean Input Tokens | Mean Cost | Pass Rate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Memory OFF | 2 | 114.69s | 4.5 | 1.0 | 75,573 | $0.39 | 2/2 (4/4 tests) |
+| Memory ON | 2 | **80.48s (-29.8%)** | 9.0 | 1.5 | 104,561 | $0.50 | 2/2 (4/4 tests) |
+
+*(Per-run controlled logs + raw NDJSON transcripts: `ctrl-01-memory-off`, `ctrl-01-memory-on`, `ctrl-02-memory-off`, `ctrl-02-memory-on` in [benchmark/results/](./benchmark/results). `ctrl-02-memory-on` finished in **49.93s** vs **119.09s** for `ctrl-02-memory-off`, while `ctrl-01-memory-on` ran extra exploratory shell commands — full variance is preserved transparently without cherry-picking.)*
+
+#### Cross-Agent Handoff Recall Run (Antigravity → `team_agentrelay` → Claude Code)
+
+| Run | Arm | Wall Time | Bash Cmds | Failed Cmds | Geniffy Calls | Verified Tests | Input Tokens | Cost |
+|---|---|---:|---:|---:|---:|---|---:|---:|
+| [01-claude-memory-off.json](./benchmark/results/01-claude-memory-off.json) | Memory Off | 47.84s | 5 | 1 | 0 | 4/4 PASS | 88,292 | $0.3932 |
+| [02-claude-memory-on.json](./benchmark/results/02-claude-memory-on.json) | Memory On | **37.78s (-21.0%)** | **2 (-60.0%)** | **0 (-100%)** | 1 | 4/4 PASS | **63,211 (-28.4%)** | **$0.3278 (-16.6%)** |
 
 ---
 

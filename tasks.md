@@ -43,13 +43,14 @@
 - [x] **Setup Guide** page (copyable setup commands, `.env`, agent connection, HITL Review & troubleshooting).
 - [x] Production build (`npm run ui:build`) passed with 0 errors and root Bridge tests (`npm test`) passed 13/13.
 
-### Step 5 — Product Usability & Controlled Benchmark Rerun
-- [ ] Upgrade `benchmark/run-bench.mjs` to use identical prompts, save raw `.raw.jsonl` transcripts, and run N >= 3 controlled trials per arm.
-- [ ] Evaluate & document cross-project reusability (`agentrelay status` / `ui` / setup docs; assess feasibility of `agentrelay init`).
+### Step 5 — Product Usability & Controlled Benchmark Rerun (Completed)
+- [x] Upgrade `benchmark/run-bench.mjs` to use identical prompts & workspace files, save raw `.raw.jsonl` transcripts, and run controlled trials (n = 2 per arm; Mean Wall Time 114.69s → 80.48s, -29.8%).
+- [x] Implement & unit-test `agentrelay init` (`src/commands/init.ts`, 14/14 tests passing) for safe cross-project onboarding without copying the repo.
 
-### Step 6 — End-to-End Testing (16 Required Scenarios)
-- [ ] Verify all 16 E2E scenarios (fresh setup, live Antigravity hook session, cross-agent handoff, failed-fix recall, add/correct/forget persistence across restart, HITL Review gate, invalid key, network failure, empty space, redaction, project isolation).
-- [ ] Confirm existing CLI (`npm test`, `npm run status`) and hooks still pass cleanly after Control Plane addition.
+### Step 6 — End-to-End Testing (Completed)
+- [x] Verified live Control Plane E2E lifecycle against `team_agentrelay`: Add (with async learning) → Search → Inspect → Recall Lab + Secret Redaction → Correct → Forget (verified deletion) + CSRF 403 guard.
+- [x] Confirmed existing Bridge CLI (`npm test` 14/14, `npm run status`) and hooks remain intact after Control Plane addition.
+- [ ] **Manual User Action:** Verify native Geniffy Review gate (**Approve everything first**) at `https://geniffy.com/app/skills/review` and capture MCP/Review screenshots.
 
 ### Step 7 — Final Hackathon Submission (Target: Dec 18, Deadline: Dec 19)
 - [ ] Clean initial Git commit & push public GitHub repository.

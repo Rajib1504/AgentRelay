@@ -6,6 +6,7 @@ import path from "node:path";
 import { handleSessionStart } from "../src/hooks/session-start.js";
 import { handlePostToolUse } from "../src/hooks/post-tool.js";
 import { handleStop } from "../src/hooks/stop.js";
+import { runInit } from "../src/commands/init.js";
 import type { AgentRelayClient } from "../src/geniffy-client.js";
 
 test("SessionStart injects <memory>-framed briefing when Geniffy returns content", async () => {
@@ -192,5 +193,28 @@ test("Stop hook fails open (decision: allow) on API error", async () => {
   );
 
   assert.deepEqual(out, { decision: "allow" });
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test("runInit scaffolds AgentRelay files in a target repo without overwriting existing files", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "agentrelay-init-"));
+  const first = runInit({
+    targetDir: tmpDir,
+    project: "demo-app",
+    bridgeCliPath: "d:\\hackathon\\dist\\src\\cli.js",
+  });
+  assert.equal(first.created.length, 4);
+  assert.equal(first.skipped.length, 0);
+  assert.ok(fs.existsSync(path.join(tmpDir, ".agents", "hooks.json")));
+  assert.ok(fs.existsSync(path.join(tmpDir, "AGENTS.md")));
+
+  // Second run without --force skips all 4 files safely
+  const second = runInit({
+    targetDir: tmpDir,
+    project: "demo-app",
+    bridgeCliPath: "d:\\hackathon\\dist\\src\\cli.js",
+  });
+  assert.equal(second.created.length, 0);
+  assert.equal(second.skipped.length, 4);
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });

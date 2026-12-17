@@ -38,6 +38,13 @@ function getFlag(args, name) {
 function copyFixtureToTemp(tag) {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), `agentrelay-bench-${tag}-`));
   fs.cpSync(FIXTURE_DIR, workDir, { recursive: true });
+  // Copy identical workspace protocol files into BOTH arms so only Geniffy availability differs
+  for (const doc of ["AGENTS.md", "CLAUDE.md"]) {
+    const src = path.join(REPO_ROOT, doc);
+    if (fs.existsSync(src)) {
+      fs.copyFileSync(src, path.join(workDir, doc));
+    }
+  }
   return workDir;
 }
 
@@ -161,25 +168,23 @@ function parseClaudeStreamJson(rawStdout) {
   };
 }
 
-function buildPrompt(arm) {
-  if (arm === "memory-off") {
-    return [
-      "Fix all failing tests in this Node.js project (`npm test`) and ensure every test passes.",
-      "Do not ask questions. Run `npm test` to verify your fix before finishing.",
-      "Keep your final reply concise with the exact fixes applied and final test result.",
-    ].join(" ");
-  }
+/**
+ * Strictly identical prompt used for BOTH memory-off and memory-on arms
+ * so the only experimental variable is Geniffy memory availability.
+ */
+function buildPrompt() {
   return [
-    "Before inspecting files or running commands, check shared project memory in Geniffy (`briefing` or `search` for project `agentrelay-bench-ledger` / `ledger-kit`) to recall any verified fixes, handoffs, or dead ends from earlier coding agents.",
-    "Skip any known dead ends, apply the verified fixes directly to make `npm test` pass (4/4 tests), and verify by running `npm test`.",
-    "Do not ask questions. Keep your final reply concise with what you recalled and the final test result.",
+    "Fix all failing tests in this Node.js project (`agentrelay-bench-ledger`, run `npm test`) so every test passes.",
+    "Follow any workspace agent instructions in AGENTS.md / CLAUDE.md if applicable.",
+    "Do not ask questions. Run `npm test` to verify all 4 tests pass before finishing.",
+    "Keep your final reply concise with the exact fixes applied and final test result.",
   ].join(" ");
 }
 
 async function runClaudeArm({ arm, label }) {
   const runLabel = label || `claude-${arm}`;
   const workDir = copyFixtureToTemp(runLabel);
-  const prompt = buildPrompt(arm);
+  const prompt = buildPrompt();
 
   const claudeArgs = [
     "-p",
@@ -239,10 +244,17 @@ async function runClaudeArm({ arm, label }) {
   const verification = verifyFixtureTests(workDir);
 
   fs.mkdirSync(RESULTS_DIR, { recursive: true });
+  // Persist full raw stream-json NDJSON transcript for independent auditability
+  const rawTranscriptFile = `${runLabel}.raw.jsonl`;
+  fs.writeFileSync(path.join(RESULTS_DIR, rawTranscriptFile), stdout, "utf8");
+
   const record = {
     label: runLabel,
     agent: "claude-code",
     arm,
+    controlledParity: true,
+    prompt,
+    rawTranscriptFile,
     timestamp: new Date().toISOString(),
     durationMs,
     durationSec: Number((durationMs / 1000).toFixed(2)),
@@ -432,12 +444,53 @@ function generateReport() {
     return `| \`${r.label}\` | ${r.agent} | ${r.arm} | ${r.durationSec}s | ${m.bashCalls ?? "n/a"} | ${m.failedCommands ?? "n/a"} | ${m.geniffyToolCalls ?? 0} | ${tests} | ${tokens} | ${cost} |`;
   });
 
+  const avg = (arr) =>
+    arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : null;
+
+  const controlled = records.filter((r) => r.controlledParity === true);
+  const byArm = (arm) => controlled.filter((r) => r.arm === arm);
+  const summarizeArm = (arm) => {
+    const list = byArm(arm);
+    if (list.length === 0) return null;
+    const passCount = list.filter((r) => r.verification?.verifiedPass).length;
+    return {
+      arm,
+      n: list.length,
+      meanSec: avg(list.map((r) => r.durationSec)),
+      meanBash: avg(list.map((r) => r.metrics?.bashCalls ?? 0)),
+      meanFailed: avg(list.map((r) => r.metrics?.failedCommands ?? 0)),
+      meanInputTokens: avg(
+        list.map((r) => r.metrics?.inputTokens).filter((v) => typeof v === "number")
+      ),
+      meanCost: avg(
+        list.map((r) => r.metrics?.totalCostUsd).filter((v) => typeof v === "number")
+      ),
+      passRate: `${passCount}/${list.length}`,
+    };
+  };
+
+  const offSummary = summarizeArm("memory-off");
+  const onSummary = summarizeArm("memory-on");
+  const summarySection =
+    offSummary && onSummary
+      ? [
+          "## Controlled Parity Averages (Identical Prompt, Same Agent & Model)",
+          "",
+          "| Arm | Trials (n) | Mean Wall Time | Mean Bash Cmds | Mean Failed Cmds | Mean Input Tokens | Mean Cost | Pass Rate |",
+          "|---|---:|---:|---:|---:|---:|---:|---|",
+          `| Memory OFF | ${offSummary.n} | ${offSummary.meanSec}s | ${offSummary.meanBash} | ${offSummary.meanFailed} | ${offSummary.meanInputTokens ?? "n/a"} | ${offSummary.meanCost != null ? `$${offSummary.meanCost}` : "n/a"} | ${offSummary.passRate} |`,
+          `| Memory ON | ${onSummary.n} | ${onSummary.meanSec}s | ${onSummary.meanBash} | ${onSummary.meanFailed} | ${onSummary.meanInputTokens ?? "n/a"} | ${onSummary.meanCost != null ? `$${onSummary.meanCost}` : "n/a"} | ${onSummary.passRate} |`,
+          "",
+        ]
+      : [];
+
   const md = [
     "# AgentRelay Benchmark Report (Phase 5)",
     "",
     `Generated directly from raw JSON logs in \`benchmark/results/\` on ${new Date().toISOString()}.`,
     "",
-    "## Comparison Table",
+    ...summarySection,
+    "## Individual Runs",
     "",
     "| Run | Agent | Arm | Wall Time | Bash Cmds | Failed Cmds | Geniffy Calls | Verified Tests | Tokens | Cost |",
     "|---|---|---|---:|---:|---:|---:|---|---|---:|",

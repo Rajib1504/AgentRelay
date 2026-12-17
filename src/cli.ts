@@ -1,9 +1,12 @@
 #!/usr/bin/env node
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { handleSessionStart } from "./hooks/session-start.js";
 import { handlePostToolUse } from "./hooks/post-tool.js";
 import { handleStop } from "./hooks/stop.js";
 import { runHandoff } from "./commands/handoff.js";
 import { runStatus } from "./commands/status.js";
+import { runInit } from "./commands/init.js";
 
 async function readStdinJson<T>(): Promise<T> {
   const chunks: Buffer[] = [];
@@ -47,6 +50,15 @@ async function main(): Promise<void> {
       await runStatus(getFlag(rest, "--project"));
       return;
     }
+    case "init": {
+      const targetDir = getFlag(rest, "--dir") ?? process.cwd();
+      const project = getFlag(rest, "--project");
+      const force = rest.includes("--force");
+      const bridgeCliPath = fileURLToPath(import.meta.url);
+      const res = runInit({ targetDir, project, bridgeCliPath, force });
+      console.log(JSON.stringify({ ok: true, ...res }, null, 2));
+      return;
+    }
     case "handoff": {
       const done = getFlag(rest, "--done");
       const next = getFlag(rest, "--next");
@@ -66,6 +78,7 @@ async function main(): Promise<void> {
           "AgentRelay CLI — Antigravity <-> Geniffy Shared Memory Bridge",
           "",
           "Commands:",
+          "  init [--dir <path>] [--project <name>] [--force]    Configure AgentRelay hooks & protocol in any repository",
           "  status [--project <name>]                           Verify Geniffy space auth & list recent sessions",
           '  handoff --done "..." --next "..." [--broken "..."]  Save structured session handoff to Geniffy',
           "  hook-session-start                                  Antigravity SessionStart hook handler (stdin/stdout JSON)",

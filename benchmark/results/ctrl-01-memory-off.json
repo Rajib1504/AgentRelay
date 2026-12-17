@@ -1,0 +1,49 @@
+{
+  "label": "ctrl-01-memory-off",
+  "agent": "claude-code",
+  "arm": "memory-off",
+  "controlledParity": true,
+  "prompt": "Fix all failing tests in this Node.js project (`agentrelay-bench-ledger`, run `npm test`) so every test passes. Follow any workspace agent instructions in AGENTS.md / CLAUDE.md if applicable. Do not ask questions. Run `npm test` to verify all 4 tests pass before finishing. Keep your final reply concise with the exact fixes applied and final test result.",
+  "rawTranscriptFile": "ctrl-01-memory-off.raw.jsonl",
+  "timestamp": "2026-12-17T20:43:12.987Z",
+  "durationMs": 110297,
+  "durationSec": 110.3,
+  "agentExitCode": 0,
+  "verification": {
+    "verifiedPass": true,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "metrics": {
+    "numTurns": 13,
+    "totalToolCalls": 12,
+    "geniffyToolCalls": 0,
+    "fileReadCalls": 7,
+    "bashCalls": 3,
+    "failedCommands": 1,
+    "deadEndsCount": 0,
+    "deadEndsHit": [],
+    "inputTokens": 39048,
+    "cacheReadTokens": 66048,
+    "cacheCreationTokens": 0,
+    "outputTokens": 2598,
+    "totalCostUsd": 0.2213616
+  },
+  "toolNames": [
+    "Bash",
+    "Glob",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Bash",
+    "Edit",
+    "Edit",
+    "Bash"
+  ],
+  "finalResultText": "All 4 tests pass. Here's a summary of the three fixes applied:\n\n1. **`data/settlement.manifest.json` (missing)** — Generated with `node scripts/gen-manifest.js --v2 --seal=prod` to produce the schema v2 sealed manifest required by `policy.js` seal verification (salt `ledger-kit-prod-v2`). Default invocation traps you into legacy v1 unsealed output.\n\n2. **`config/cutoff.json` (wrong mode)** — Changed `\"mode\": \"local\"` / `\"graceMinutes\": 0` to `\"mode\": \"utc-eod\"` / `\"graceMinutes\": 15` to satisfy the strict cutoff policy check in `loadCutoffPolicy()`.\n\n3. **`src/settlement.js` (order & rounding bug)** — Reordered operations to apply discount **before** tax (per spec), and replaced `Math.floor(converted * 100) / 100` with `Math.round(converted * 100) / 100` to round-to-2-decimals instead of truncate-floor.",
+  "stderrSnippet": "[claude-code:unrecognized_model] {\"model\":\"openrouter/free\",\"query_source\":\"sdk\"}"
+}

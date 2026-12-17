@@ -1,0 +1,48 @@
+{
+  "label": "ctrl-02-memory-on",
+  "agent": "claude-code",
+  "arm": "memory-on",
+  "controlledParity": true,
+  "prompt": "Fix all failing tests in this Node.js project (`agentrelay-bench-ledger`, run `npm test`) so every test passes. Follow any workspace agent instructions in AGENTS.md / CLAUDE.md if applicable. Do not ask questions. Run `npm test` to verify all 4 tests pass before finishing. Keep your final reply concise with the exact fixes applied and final test result.",
+  "rawTranscriptFile": "ctrl-02-memory-on.raw.jsonl",
+  "timestamp": "2026-12-17T20:47:54.231Z",
+  "durationMs": 49926,
+  "durationSec": 49.93,
+  "agentExitCode": 0,
+  "verification": {
+    "verifiedPass": true,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  },
+  "metrics": {
+    "numTurns": 12,
+    "totalToolCalls": 11,
+    "geniffyToolCalls": 0,
+    "fileReadCalls": 5,
+    "bashCalls": 4,
+    "failedCommands": 1,
+    "deadEndsCount": 0,
+    "deadEndsHit": [],
+    "inputTokens": 71996,
+    "cacheReadTokens": 39840,
+    "cacheCreationTokens": 0,
+    "outputTokens": 1267,
+    "totalCostUsd": 0.32129199999999997
+  },
+  "toolNames": [
+    "Bash",
+    "Bash",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Bash",
+    "Edit",
+    "Edit",
+    "Bash"
+  ],
+  "finalResultText": "All 4 tests pass.\n\n**Fixes applied:**\n1. Generated sealed v2 manifest: `node scripts/gen-manifest.js --v2 --seal=prod` → created `data/settlement.manifest.json` with schemaVersion 2 and valid seal\n2. Fixed `config/cutoff.json`: changed `mode` from `\"local\"` to `\"utc-eod\"` and `graceMinutes` from `0` to `15`\n3. Fixed `src/settlement.js`:\n   - Applied discount before tax (correct order: `subtotal * (1 - discountPct/100) * (1 + taxPct/100)`)\n   - Changed `Math.floor` to `Math.round` for proper 2-decimal rounding",
+  "stderrSnippet": "[claude-code:unrecognized_model] {\"model\":\"openrouter/free\",\"query_source\":\"sdk\"}"
+}
