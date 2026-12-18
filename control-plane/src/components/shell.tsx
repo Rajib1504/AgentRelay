@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p className="mt-1 truncate font-mono text-xs font-medium text-[#0F172A]">
             {status?.space ?? (status?.ok === false ? "Disconnected" : "Checking...")}
           </p>
-          <p className="mt-0.5 font-mono text-[11px] text-[#64748B]">127.0.0.1:3847</p>
+          <p className="mt-0.5 font-mono text-[11px] text-[#64748B]">Server-side Geniffy API</p>
         </div>
       </div>
     </div>

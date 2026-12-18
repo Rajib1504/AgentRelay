@@ -6,13 +6,17 @@ import { REPO_ROOT } from "@/lib/server";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const resultsDir = path.join(REPO_ROOT, "benchmark", "results");
-  if (!fs.existsSync(resultsDir)) {
+  const candidates = [
+    path.join(REPO_ROOT, "benchmark", "results"),
+    path.join(process.cwd(), "benchmark", "results"),
+  ];
+  const resultsDir = candidates.find((p) => fs.existsSync(p));
+  if (!resultsDir) {
     return NextResponse.json({
       ok: true,
       runs: [],
       summaryMarkdown: "",
-      resultsDir,
+      resultsDir: candidates[0],
     });
   }
 

@@ -48,27 +48,46 @@ export function getDefaultProject(): string {
   return process.env.AGENTRELAY_PROJECT || "agentrelay";
 }
 
-const ALLOWED_HOSTS = new Set(["localhost:3847", "127.0.0.1:3847"]);
-const ALLOWED_ORIGINS = new Set(["http://localhost:3847", "http://127.0.0.1:3847"]);
-
 /**
- * Localhost-only CSRF & host guard for mutation Route Handlers (POST/PATCH/DELETE).
+ * Same-origin CSRF guard for mutation Route Handlers (POST/PATCH/DELETE).
+ * Works cleanly on both localhost:3847 and deployed Vercel domains while blocking
+ * cross-site browser requests from external origins.
  */
 export function assertLocalMutation(req: Request): NextResponse | null {
-  const host = (req.headers.get("host") || "").toLowerCase();
-  if (!ALLOWED_HOSTS.has(host)) {
+  const host = (
+    req.headers.get("x-forwarded-host") ||
+    req.headers.get("host") ||
+    ""
+  )
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+
+  if (!host) {
     return NextResponse.json(
-      { ok: false, error: "Forbidden: mutations are restricted to localhost:3847." },
+      { ok: false, error: "Forbidden: missing Host header." },
       { status: 403 }
     );
   }
+
   const origin = req.headers.get("origin");
-  if (origin && !ALLOWED_ORIGINS.has(origin.toLowerCase())) {
-    return NextResponse.json(
-      { ok: false, error: "Forbidden: cross-origin mutation blocked." },
-      { status: 403 }
-    );
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (originHost !== host) {
+        return NextResponse.json(
+          { ok: false, error: "Forbidden: cross-origin mutation blocked." },
+          { status: 403 }
+        );
+      }
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Forbidden: invalid Origin header." },
+        { status: 403 }
+      );
+    }
   }
+
   return null;
 }
 

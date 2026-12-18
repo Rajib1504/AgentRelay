@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname, ".."),
+  outputFileTracingIncludes: {
+    "/api/benchmark": ["../benchmark/results/*.json", "../benchmark/results/SUMMARY.md"],
+    "/api/status": ["../.agents/hooks.json"],
+  },
   experimental: {
     externalDir: true,
   },
