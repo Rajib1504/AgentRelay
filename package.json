@@ -1,6 +1,7 @@
 {
   "name": "agentrelay",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Shared persistent memory bridge and protocol across AI coding agents (Antigravity, Claude Code, Codex), built on Geniffy.",
   "type": "module",
   "bin": {
