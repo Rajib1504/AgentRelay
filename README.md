@@ -1,8 +1,10 @@
 # AgentRelay
 
-**Shared persistent memory across AI coding agents — built on [Geniffy](https://geniffy.com) **
+**Shared persistent memory across AI coding agents — built on [Geniffy](https://geniffy.com).**
 
 > Coding agents that share one project memory, so a fresh agent in any tool never repeats a failed fix.
+
+**Live Control Plane:** [https://agent.rajibdev.me/](https://agent.rajibdev.me/)
 
 ---
 
@@ -32,7 +34,7 @@ AgentRelay combines a **Cross-Agent Memory Protocol** with the **AgentRelay Brid
 - **Product specification & architecture:** [spec.md](./spec.md) & [plan.md](./plan.md)
 - **Phase 2 PoC sandbox:** [poc-sandbox/](./poc-sandbox)
 - **AgentRelay Bridge (implemented & verified):** [src/geniffy-client.ts](./src/geniffy-client.ts), [src/scrub.ts](./src/scrub.ts), [src/transcript.ts](./src/transcript.ts), [src/hooks/](./src/hooks), [src/commands/](./src/commands), [.agents/hooks.json](./.agents/hooks.json), and [test/](./test) (`14/14` tests passing, including `agentrelay init`)
-- **AgentRelay Control Plane UI (`npm run ui` → `http://localhost:3847`):** [control-plane/src/app/](./control-plane/src/app) (Next.js App Router, TypeScript, Tailwind CSS v4, TanStack Query, Lucide React, Recharts) — 9 server-side Route Handlers (`api/status`, `api/memories`, `api/memories/[id]`, `api/sources/[id]`, `api/sessions`, `api/handoffs`, `api/skills`, `api/recall`, `api/benchmark`) + 6 pages (Overview, Memory Explorer, Sessions & Handoffs, Recall Lab, Benchmark, Setup Guide)
+- **AgentRelay Control Plane UI ([https://agent.rajibdev.me/](https://agent.rajibdev.me/) · local `npm run ui` → `http://localhost:3847`):** [control-plane/src/app/](./control-plane/src/app) (Next.js App Router, TypeScript, Tailwind CSS v4, TanStack Query, Lucide React, Recharts) — 9 server-side Route Handlers (`api/status`, `api/memories`, `api/memories/[id]`, `api/sources/[id]`, `api/sessions`, `api/handoffs`, `api/skills`, `api/recall`, `api/benchmark`) + 6 pages (Overview, Memory Explorer, Sessions & Handoffs, Recall Lab, Benchmark, Setup Guide)
 - **Reproducible benchmark (verified):** [benchmark/fixture/](./benchmark/fixture), [benchmark/run-bench.mjs](./benchmark/run-bench.mjs), and [benchmark/results/SUMMARY.md](./benchmark/results/SUMMARY.md)
 
 ---
