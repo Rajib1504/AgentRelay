@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
     externalDir: true,
   },
   webpack: (config) => {
+    config.resolve.modules = [
+      path.resolve(__dirname, "node_modules"),
+      ...(config.resolve.modules ?? ["node_modules"]),
+    ];
     config.resolve.extensionAlias = {
       ".js": [".ts", ".tsx", ".js"],
       ".mjs": [".mts", ".mjs"],
