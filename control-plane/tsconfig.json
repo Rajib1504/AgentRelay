@@ -16,7 +16,9 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./src/*"],
-      "@agentrelay/*": ["../src/*"]
+      "@agentrelay/*": ["../src/*"],
+      "geniffy": ["./node_modules/geniffy"],
+      "geniffy/*": ["./node_modules/geniffy/*"]
     }
   },
   "include": [
